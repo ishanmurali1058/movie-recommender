@@ -6,7 +6,8 @@ import requests
 from dotenv import load_dotenv
 
 DATA_FOLDER = "ml-latest-small"
-OUTPUT_FILE = "tmdb_data.jsonl"
+OUTPUT_FILE = "tmdb_data_v2.jsonl"
+NUM_CAST = 5
 API_URL = "https://api.themoviedb.org/3/movie/{}"
 DELAY = 0.05
 MAX_RETRIES = 5
@@ -34,7 +35,7 @@ def fetch_movie(session, tmdb_id):
     while True:
         try:
             response = session.get(API_URL.format(tmdb_id),
-                                   params={"append_to_response": "keywords"},
+                                   params={"append_to_response": "keywords,credits"},
                                    timeout=10)
         except (requests.exceptions.ConnectionError,
                 requests.exceptions.Timeout):
@@ -53,6 +54,7 @@ def fetch_movie(session, tmdb_id):
 
 
 def extract_fields(movie_id, data):
+    credits = data.get("credits", {})
     return {
         "movieId": movie_id,
         "found": True,
@@ -62,6 +64,9 @@ def extract_fields(movie_id, data):
         "genres": [g["name"] for g in data.get("genres", [])],
         "keywords": [k["name"] for k in
                      data.get("keywords", {}).get("keywords", [])],
+        "directors": [c["name"] for c in credits.get("crew", [])
+                      if c.get("job") == "Director"],
+        "cast": [c["name"] for c in credits.get("cast", [])[:NUM_CAST]],
     }
 
 

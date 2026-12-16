@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 
-INPUT_FILE = "tmdb_data.jsonl"
+INPUT_FILE = "tmdb_data_v2.jsonl"
 VECTORS_FILE = "text_vectors.npy"
 IDS_FILE = "text_vector_ids.npy"
 MODEL_NAME = "all-MiniLM-L6-v2"
@@ -19,6 +19,10 @@ def build_text(row):
     parts = [row["title"]]
     if row["genres"]:
         parts.append("Genres: " + ", ".join(row["genres"]))
+    if row["directors"]:
+        parts.append("Directed by " + ", ".join(row["directors"]))
+    if row["cast"]:
+        parts.append("Starring " + ", ".join(row["cast"]))
     if row["keywords"]:
         parts.append("Keywords: " + ", ".join(row["keywords"]))
     if row["overview"]:

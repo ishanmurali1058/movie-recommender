@@ -6,3 +6,7 @@ __pycache__/
 tmdb_data.jsonl
 text_vectors.npy
 text_vector_ids.npy
+splitz.npz
+model.pt
+tmdb_data_v2.jsonl
+people_vocab.json
