@@ -16,6 +16,7 @@ TMDB_FILE = "tmdb_data_v2.jsonl"
 SEARCH_URL = "https://api.themoviedb.org/3/search/movie"
 MIN_RATINGS = 20
 TOP_N = 5
+NUM_MATCHES = 3
 CENTER = True
 MODE = "blend"
 TEXT_WEIGHT = 0.6
@@ -76,7 +77,23 @@ def search_tmdb(session, query):
     response = session.get(SEARCH_URL, params={"query": query}, timeout=10)
     response.raise_for_status()
     results = response.json().get("results", [])
-    return results[0] if results else None
+    return results[:NUM_MATCHES]
+
+
+def choose_movie(results):
+    for n, r in enumerate(results, start=1):
+        year = (r.get("release_date") or "????")[:4]
+        print(f"  {n}. {r.get('title', '?')} ({year})")
+    while True:
+        choice = input(f"Pick 1-{len(results)} (Enter for 1), "
+                       "or 'r' to search again: ").strip().lower()
+        if choice == "r":
+            return None
+        if choice == "":
+            return results[0]
+        if choice.isdigit() and 1 <= int(choice) <= len(results):
+            return results[int(choice) - 1]
+        print("Please type one of the numbers shown, or 'r'.")
 
 
 def main():
@@ -106,9 +123,12 @@ def main():
         if not query:
             continue
 
-        result = search_tmdb(session, query)
-        if result is None:
+        results = search_tmdb(session, query)
+        if not results:
             print("TMDB has no movie by that name. Try another spelling.")
+            continue
+        result = choose_movie(results)
+        if result is None:
             continue
         data = fetch_movie(session, result["id"])
         if data is None:
